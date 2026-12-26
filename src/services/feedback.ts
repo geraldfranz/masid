@@ -1,3 +1,4 @@
+import { Haptics, ImpactStyle } from '@capacitor/haptics';
 import type { Progress } from '../core/progress';
 
 type Settings = Pick<Progress, 'sound' | 'vibration'>;
@@ -10,7 +11,7 @@ export class Feedback {
 
   press(): void {
     this.tone(330, 0.05, 0.1);
-    this.vibrate(8);
+    this.vibrate(() => Haptics.impact({ style: ImpactStyle.Light }));
   }
 
   pattern(): void {
@@ -20,21 +21,22 @@ export class Feedback {
   /** Each found key sounds a little higher than the one before. */
   found(count: number): void {
     this.tone(440 * 2 ** (Math.min(count, 24) / 12), 0.09, 0.14);
-    this.vibrate(10);
+    this.vibrate(() => Haptics.impact({ style: ImpactStyle.Light }));
   }
 
   mistake(): void {
     this.tone(150, 0.28, 0.12, 0, 'square');
-    this.vibrate(180);
+    this.vibrate(() => Haptics.vibrate({ duration: 180 }));
   }
 
   cleared(): void {
     [523, 659, 784, 1047].forEach((hz, i) => this.tone(hz, 0.16, 0.13, i * 0.07));
-    this.vibrate([15, 50, 25]);
+    this.vibrate(() => Haptics.impact({ style: ImpactStyle.Heavy }));
   }
 
-  private vibrate(pattern: number | number[]): void {
-    if (this.settings().vibration) navigator.vibrate?.(pattern);
+  private vibrate(run: () => Promise<void>): void {
+    // Rejects on devices without a vibration motor, which is fine.
+    if (this.settings().vibration) run().catch(() => {});
   }
 
   private tone(hz: number, seconds: number, volume: number, delay = 0, type: OscillatorType = 'triangle'): void {

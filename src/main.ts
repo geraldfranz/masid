@@ -1,6 +1,8 @@
 import './styles/theme.css';
 import './styles/keys.css';
 import './styles/screens.css';
+import { App as NativeApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import type { Progress } from './core/progress';
 import { isUnlocked } from './core/progress';
 import { gameScreen } from './screens/game';
@@ -10,7 +12,7 @@ import { Feedback } from './services/feedback';
 import { loadProgress, saveProgress } from './services/storage';
 
 const root = document.querySelector<HTMLElement>('#app')!;
-let progress: Progress = loadProgress();
+let progress: Progress = await loadProgress();
 let current: Screen | null = null;
 
 function show(create: () => Screen): void {
@@ -27,7 +29,7 @@ const app: App = {
   feedback: new Feedback(() => progress),
   update(next) {
     progress = next;
-    saveProgress(next);
+    void saveProgress(next);
   },
   play(level) {
     if (history.state?.level) history.replaceState({ level }, '');
@@ -46,6 +48,12 @@ function showFromHistory(): void {
 }
 
 window.addEventListener('popstate', showFromHistory);
+if (Capacitor.isNativePlatform()) {
+  void NativeApp.addListener('backButton', () => {
+    if (history.state?.level) history.back();
+    else void NativeApp.exitApp();
+  });
+}
 // Long-pressing a key must not open the browser's menu.
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 showFromHistory();

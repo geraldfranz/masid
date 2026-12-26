@@ -11,6 +11,7 @@ import type { App, Screen } from './screen';
 export function gameScreen(app: App, level: number): Screen {
   const spec = levelSpec(level);
   let round!: Round;
+  let pattern: number[] = [];
   let timers: number[] = [];
   let frame = 0;
 
@@ -74,19 +75,23 @@ export function gameScreen(app: App, level: number): Screen {
 
   function start(): void {
     stop();
-    const pattern = createPattern(spec.grid ** 2, spec.keys);
+    pattern = createPattern(spec.grid ** 2, spec.keys);
     round = new Round(pattern, spec.tapTimeMs);
-    grid.setAll('off');
     grid.setEnabled(false);
     showAction(null);
     drawLives();
-    drawTimer();
     say('Watch', `Remember ${spec.keys} keys`);
+    showPattern(TIMINGS.beforePattern, spec.visibleMs);
+  }
 
-    after(TIMINGS.beforePattern, () => {
+  /** Lights the pattern up, then starts the turn when it goes dark. */
+  function showPattern(pauseMs: number, visibleMs: number): void {
+    grid.setAll('off');
+    drawTimer();
+    after(pauseMs, () => {
       pattern.forEach((key) => grid.set(key, 'lit'));
       app.feedback.pattern();
-      after(spec.visibleMs, () => {
+      after(visibleMs, () => {
         round.startTurn(performance.now());
         beginTurn();
       });
@@ -154,9 +159,13 @@ export function gameScreen(app: App, level: number): Screen {
       after(TIMINGS.wrongSpread, spread);
     }
     after(TIMINGS.mistake, () => {
-      round.finishMistake(performance.now());
-      if (round.phase === 'failed') onFailed();
-      else beginTurn();
+      round.finishMistake();
+      if (round.phase === 'failed') {
+        onFailed();
+        return;
+      }
+      say('Watch', 'One quick look');
+      showPattern(TIMINGS.beforeReplay, spec.replayMs);
     });
   }
 

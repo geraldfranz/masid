@@ -1,0 +1,231 @@
+/* One physical key: glow behind, darker edge below, face on top.
+   Colors are stacked layers, so states only fade opacity and move the face. */
+.key {
+  --radius: 14px;
+  --depth: 5px;
+  position: relative;
+  display: block;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.key-glow,
+.key-edge,
+.key-face,
+.key-glow::before,
+.key-glow::after,
+.key-edge::before,
+.key-face::before,
+.key-face::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.key-glow::before,
+.key-glow::after,
+.key-edge::before,
+.key-face::before,
+.key-face::after {
+  content: '';
+  opacity: 0;
+  transition: opacity var(--move);
+}
+
+.key-glow {
+  box-shadow: 0 8px 10px rgba(0, 0, 0, 0.35);
+}
+.key-glow::before {
+  box-shadow: var(--lit-glow);
+}
+.key-glow::after {
+  box-shadow: var(--wrong-glow);
+}
+
+.key-edge {
+  background: var(--key-edge);
+  transform: translateY(var(--depth));
+}
+.key-edge::before {
+  background: var(--lit-edge);
+}
+
+.key-face {
+  display: grid;
+  place-items: center;
+  background: var(--key);
+  transition: transform var(--move);
+}
+.key-face::before {
+  z-index: -1;
+  background: var(--lit);
+}
+.key-face::after {
+  background: var(--wrong);
+}
+/* Keeps the lit layer behind the label but above the face color. */
+.key-face {
+  isolation: isolate;
+}
+
+/* States */
+.key[data-state='lit'],
+.key[data-state='wrong'] {
+  z-index: 1;
+}
+.key[data-state='lit'] .key-face {
+  transform: translateY(-3px);
+}
+.key[data-state='lit'] :is(.key-face, .key-edge, .key-glow)::before {
+  opacity: 1;
+}
+
+.key[data-state='wrong'] .key-face,
+.tray:not(.is-idle) .key.is-pressed:not([data-state='lit']) .key-face,
+.icon-button:active .key-face,
+.main-button:active .key-face,
+.level-tray .key:active:enabled .key-face {
+  transform: translateY(calc(var(--depth) - 1px));
+}
+.key[data-state='wrong'] :is(.key-face, .key-glow)::after {
+  opacity: 1;
+}
+.key[data-state='wrong'] .key-edge {
+  opacity: 0;
+}
+/* The glow sinks with the face, or a dark gap would show above it. */
+.key[data-state='wrong'] .key-glow {
+  transform: translateY(calc(var(--depth) - 1px));
+}
+
+.key[data-state='missed'] .key-face {
+  box-shadow: inset 0 0 0 3px #e0e0e0;
+}
+
+.key[data-state='locked'] {
+  cursor: default;
+}
+.key[data-state='locked'] .key-face {
+  background: var(--key-locked);
+}
+.key[data-state='locked'] :is(.key-edge, .key-glow) {
+  display: none;
+}
+
+.level-tray .is-selected {
+  z-index: 2;
+}
+.level-tray .is-selected::after {
+  content: '';
+  position: absolute;
+  inset: -6px -6px -9px;
+  border: 2px solid var(--text);
+  border-radius: calc(var(--radius) + 5px);
+}
+
+/* Tray */
+.tray {
+  --columns: 4;
+  --gap: 12px;
+  --pad: 16px;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  gap: calc(var(--gap) + 4px) var(--gap);
+  padding: var(--pad) var(--pad) calc(var(--pad) + 6px);
+  border-radius: 24px;
+  background: var(--tray);
+}
+.tray[data-size='3'] {
+  --columns: 3;
+}
+.tray[data-size='5'],
+.level-tray {
+  --columns: 5;
+}
+.tray[data-size='6'] {
+  --columns: 6;
+  --gap: 9px;
+  --pad: 13px;
+}
+.tray[data-size='7'] {
+  --columns: 7;
+  --gap: 7px;
+  --pad: 10px;
+}
+.tray[data-size] {
+  touch-action: none;
+  cursor: pointer;
+}
+.tray.is-idle,
+.tray.is-idle .key {
+  cursor: default;
+}
+.level-tray {
+  touch-action: pan-y;
+}
+.grid-key {
+  aspect-ratio: 1;
+}
+.tray:is([data-size='5'], [data-size='6'], .level-tray) .key {
+  --radius: 12px;
+}
+.tray[data-size='7'] .key {
+  --radius: 10px;
+}
+
+/* Icon and main buttons */
+.icon-button {
+  width: 48px;
+  height: 48px;
+  --radius: 12px;
+}
+.icon {
+  display: grid;
+}
+.icon-button[aria-pressed='false'] .icon {
+  color: var(--text-secondary);
+}
+
+.main-button {
+  width: 100%;
+  height: 56px;
+  --radius: 16px;
+  --depth: 6px;
+  --key: var(--lit);
+  --key-edge: var(--lit-edge);
+  color: var(--on-lit);
+  font-weight: 500;
+  font-size: 18px;
+}
+.main-button .key-glow {
+  box-shadow: var(--main-glow);
+}
+.main-button.is-hidden {
+  visibility: hidden;
+}
+
+:is(.key, .dot):focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-shaking {
+    animation: shake 420ms ease-out;
+  }
+  .is-rippling .key {
+    animation: ripple 320ms ease-out var(--delay, 0ms);
+  }
+}
+
+@keyframes shake {
+  15% { transform: translateX(-10px); }
+  32% { transform: translateX(9px); }
+  50% { transform: translateX(-7px); }
+  67% { transform: translateX(5px); }
+  84% { transform: translateX(-2px); }
+}
+
+@keyframes ripple {
+  40% { transform: translateY(-6px); }
+}

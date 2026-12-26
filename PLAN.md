@@ -14,8 +14,9 @@ A personal Android game that trains memory and reflexes. Keys on a grid light up
 Rules:
 
 - 3 lives per level, which means 3 tries at the same pattern. Lives refill when the player taps "Try again" or starts another level.
-- A wrong tap costs 1 life and clears the whole board, including keys already found. The player starts again from zero. The pattern stays the same and is not shown again.
-- Running out of time also costs 1 life and clears the board in the same way.
+- A wrong tap costs 1 life and clears the whole board, including keys already found. The player starts again from zero. The same pattern then flashes once more, very fast, before the next try. There is no flash after the last life.
+- Running out of time also costs 1 life, clears the board and flashes the pattern in the same way.
+- The flash starts 0.3 s after the mistake effect and lasts 35% of the level's normal visible time, with a minimum of 0.25 s. Taps are ignored and the timer waits.
 - The timer refills for every try.
 - Taps are ignored during Watch and during the mistake effect. Tapping a key that is already found does nothing.
 - If the app goes to the background mid-level, cancel the attempt and restart the level with a new pattern.
@@ -73,7 +74,7 @@ The 3D look comes from edges, gradients and shadows in CSS, not from 3D models. 
 - Dark is the only theme, whatever the phone's setting. The app's launch background and system bars use the same dark color, so there is no white flash on opening.
 - Use the system font in two weights, with sentence case.
 - Key movement takes about 120 ms. When a level is cleared, run one short ripple across the keys.
-- **Mistake effect (about 0.64 s):** the tapped key turns red first, then 80 ms later every key on the board turns red and glows. The whole grid shakes sideways for 0.42 s with a short vibration. Then the board clears and the next try starts. When time runs out, all keys turn red at once. The page background does not change.
+- **Mistake effect (about 0.64 s):** the tapped key turns red first, then 80 ms later every key on the board turns red and glows. The whole grid shakes sideways for 0.42 s with a short vibration. Then the board clears and the pattern flashes again. When time runs out, all keys turn red at once. The page background does not change.
 - If the phone asks for reduced motion, skip the ripple and the shake. Keep the red.
 
 ### Screens

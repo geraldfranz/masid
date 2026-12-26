@@ -31,6 +31,16 @@ describe('level table', () => {
     expect(levelSpec(500)).toMatchObject({ grid: 7, keys: 24, visibleMs: 450 });
   });
 
+  it.each([
+    [1, 525],
+    [8, 443],
+    [20, 315],
+    [50, 250],
+    [500, 250],
+  ])('level %i: the replay after a mistake lasts %i ms', (level, replayMs) => {
+    expect(levelSpec(level).replayMs).toBe(replayMs);
+  });
+
   it('gives 2 s plus a shrinking allowance per key', () => {
     expect(levelSpec(1).tapTimeMs).toBe(2000 + 2 * 1100);
     expect(levelSpec(50).tapTimeMs).toBe(2000 + 18 * 550);

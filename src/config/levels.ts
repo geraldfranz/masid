@@ -1,3 +1,5 @@
+import { REPLAY } from './timings';
+
 export interface LevelSpec {
   level: number;
   /** Keys per side of the square grid. */
@@ -5,6 +7,8 @@ export interface LevelSpec {
   /** How many keys light up. */
   keys: number;
   visibleMs: number;
+  /** The quick look at the same pattern after a mistake. */
+  replayMs: number;
   tapTimeMs: number;
 }
 
@@ -53,6 +57,7 @@ export function levelSpec(level: number): LevelSpec {
     grid: row.grid,
     keys,
     visibleMs,
+    replayMs: Math.max(REPLAY.minMs, Math.round(visibleMs * REPLAY.share)),
     tapTimeMs: Math.round(TAP_TIME.baseMs + perKeyMs * keys),
   };
 }

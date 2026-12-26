@@ -49,10 +49,11 @@ export class Round {
     return 1 - this.elapsedMs(now) / this.tapTimeMs;
   }
 
-  /** The pattern went dark: start the first try. */
+  /** The pattern went dark: start the try with a full timer. */
   startTurn(now: number): void {
     if (this.phase !== 'watch') return;
-    this.beginTry(now);
+    this.startedAt = now;
+    this.phase = 'turn';
   }
 
   tap(key: number, now: number): TapResult {
@@ -79,18 +80,16 @@ export class Round {
     return true;
   }
 
-  /** The mistake effect is over: next try with an empty board, or the end. */
-  finishMistake(now: number): void {
+  /** The mistake effect is over: watch the pattern again with an empty board, or the end. */
+  finishMistake(): void {
     if (this.phase !== 'mistake') return;
-    if (this.lives === 0) this.phase = 'failed';
-    else this.beginTry(now);
-  }
-
-  private beginTry(now: number): void {
+    if (this.lives === 0) {
+      this.phase = 'failed';
+      return;
+    }
     this.foundKeys.clear();
     this.wrongKey = null;
-    this.startedAt = now;
-    this.phase = 'turn';
+    this.phase = 'watch';
   }
 
   private loseLife(wrongKey: number | null, now: number): void {

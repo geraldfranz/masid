@@ -33,17 +33,24 @@ describe('round', () => {
     expect(round.lives).toBe(3);
   });
 
-  it('a wrong tap costs a life, clears the board, refills the timer and keeps the pattern', () => {
+  it('a wrong tap costs a life, clears the board, shows the pattern again and refills the timer', () => {
     round.tap(1, 1100);
     expect(round.tap(0, 2000)).toBe('wrong');
     expect(round.phase).toBe('mistake');
     expect(round.lives).toBe(2);
     expect(round.tap(4, 2100)).toBe('ignored');
 
-    round.finishMistake(2640);
-    expect(round.phase).toBe('turn');
+    round.finishMistake();
+    expect(round.phase).toBe('watch');
     expect(round.found.size).toBe(0);
-    expect(round.timeLeft(2640)).toBe(1);
+    expect(round.tap(1, 2700)).toBe('ignored');
+    expect(round.checkTime(99999)).toBe(false);
+    expect(round.timeLeft(99999)).toBe(1);
+
+    round.startTurn(2900);
+    expect(round.phase).toBe('turn');
+    expect(round.lives).toBe(2);
+    expect(round.timeLeft(2900)).toBe(1);
     [1, 4, 7].forEach((key) => round.tap(key, 3000));
     expect(round.phase).toBe('cleared');
   });
@@ -55,7 +62,8 @@ describe('round', () => {
     expect(round.lives).toBe(2);
     expect(round.wrongKey).toBeNull();
     expect(round.timeLeft(99999)).toBe(0);
-    round.finishMistake(7000);
+    round.finishMistake();
+    expect(round.phase).toBe('watch');
     expect(round.found.size).toBe(0);
   });
 
@@ -66,13 +74,15 @@ describe('round', () => {
 
   it('fails after three mistakes and keeps the last try for the result', () => {
     round.tap(0, 1100);
-    round.finishMistake(2000);
+    round.finishMistake();
+    round.startTurn(2000);
     round.checkTime(2000 + LIMIT);
-    round.finishMistake(8000);
+    round.finishMistake();
+    round.startTurn(8000);
     round.tap(4, 8100);
     round.tap(8, 8200);
     expect(round.lives).toBe(0);
-    round.finishMistake(9000);
+    round.finishMistake();
 
     expect(round.phase).toBe('failed');
     expect([...round.found]).toEqual([4]);

@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "apk": "npm run build && cap sync android && cd android && gradlew assembleRelease"
+    "apk": "npm run build && cap sync android && cd android && .\\gradlew assembleRelease"
   },
   "devDependencies": {
     "@capacitor/android": "^9.2.1",

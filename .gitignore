@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+.claude/
+
+# Signing key and its passwords must never be committed
+*.jks
+*.keystore
+keystore.properties

@@ -2,7 +2,7 @@
 
 A personal Android game that trains memory and reflexes. Keys on a grid light up, go dark, and the player taps the same keys from memory. "Masid" is Tagalog for "observe". App name: `Masid`. Application ID: `com.masid.game`.
 
-**Status:** phases 1 to 3 are built and run in the browser. Try the game there first. The APK (phase 4) starts only after that version is approved.
+**Status:** phases 1 to 4 are done. The signed APK works on the emulator. Phase 5, playing on the real phone, is next.
 
 ## Gameplay
 
@@ -107,7 +107,7 @@ Versions are the latest ones on 2026-12-26.
 | Capacitor plugins (phase 4) | 9.x | Haptics (vibration), Preferences (saving), App (Back button and background events) |
 
 - Minimum Android 8 (API 26) and compile SDK 37, which are Capacitor 9's defaults. Portrait only.
-- The game works offline, with every file inside the APK. Capacitor's template may add the `INTERNET` permission; remove it if the app still runs without it.
+- The game works offline, with every file inside the APK. The `INTERNET` permission is removed from the app.
 
 ### How to build it well
 
@@ -141,7 +141,7 @@ Notes:
 ```
 assets/icon/              finished app icon
 design/screens/           images of the five screens
-index.html, package.json, vite.config.ts
+index.html, package.json, vite.config.ts, capacitor.config.ts
 src/main.ts               start-up, screen switching, Back
 src/config/levels.ts      level table
 src/config/timings.ts     timings and number of lives
@@ -159,6 +159,7 @@ android/                  created by Capacitor in phase 4
 - `npm run dev`: play in the browser on this PC.
 - `npm run dev:phone`: also open it on a phone on the same Wi-Fi, using the Network address it prints.
 - `npm test`: run the tests.
+- `npm run apk`: build the signed APK into `android/app/build/outputs/apk/release/`. Set `JAVA_HOME` first, as described above, and raise `versionCode` in `android/app/build.gradle` for every update.
 
 ## Phases
 
@@ -173,7 +174,7 @@ android/                  created by Capacitor in phase 4
 5. **Phone.** Copy the APK to the phone, allow installs from that source, install and play.
    Done when: it runs smoothly on 7x7 levels, and vibration and safe areas are right.
 
-Keep the signing key file. Updates must be signed with the same key, or the phone will require uninstalling the old version first, which erases progress.
+The signing key and its password are in `masid-signing` in the Windows user folder, outside this project. Back up that whole folder and never commit it. Updates must be signed with the same key, or the phone will require uninstalling the old version first, which erases progress.
 
 ## Helpful skills
 
